@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #080f1d;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e2d4a;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2f4673;
+  }
+}
+
+.tv-glass {
+  background: linear-gradient(145deg, rgba(17, 26, 46, 0.85), rgba(10, 17, 32, 0.92));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+.tv-grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.11), transparent 40%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
