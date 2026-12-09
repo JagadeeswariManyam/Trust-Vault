@@ -119,7 +119,7 @@ export function OverviewPage() {
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="tv-glass tv-glass-hover rounded-2xl p-5">
+            <div key={card.label} className="tv-glass rounded-2xl p-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
                   {card.label}
