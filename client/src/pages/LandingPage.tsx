@@ -36,31 +36,28 @@ export function LandingPage() {
               Architecture
             </a>
           </nav>
-          <div className="flex items-center gap-3">
-            {user ? (
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Link
+              to="/login"
+              className="rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 sm:px-4"
+            >
+              Login
+            </Link>
+            <Link
+              to="/register"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3.5 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 sm:px-4"
+            >
+              Create Account
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            {user && (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 sm:px-4"
               >
                 Open Vault
                 <ArrowRight className="h-4 w-4" />
               </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110"
-                >
-                  Get Started
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </>
             )}
           </div>
         </div>
