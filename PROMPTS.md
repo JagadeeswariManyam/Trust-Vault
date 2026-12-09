@@ -113,3 +113,22 @@ This log documents key AI-assisted development iterations on TrustVault, highlig
   3. Added tests confirming `VIEW` recipients cannot read another owner's `/api/audit/my-documents` entries and spoofed `.png`/`.svg` uploads are rejected.
   4. Re-ran `npm --prefix server test`: **3 test files passed, 15/15 tests passed**.
 - **Associated Git Commit:** [`7f715ae`](../../commit/7f715ae) (`test(security): add Vitest integration tests proving hard gates G1-G5 and security controls`)
+
+---
+
+### Entry 7 — Live MongoDB Atlas & Supabase Integration, UI Hook Stability, and Render Build Readiness
+- **Date:** 2026-12-09
+- **Prompt Given to AI:**
+  > Configure `server/.env` and `client/.env`, connect live MongoDB Atlas (replica-set transactions + indexes) and Supabase private Storage (`trustvault-documents`), verify G1–G5 end-to-end, run all automated checks, and prepare Render + Vercel deployment configuration without committing secrets or auto-deploying.
+- **What Was Found During Live Integration & Code Review:**
+  1. `DocumentPreviewModal.tsx` listed `onAccessDenied` in its `useEffect` dependency array while `SharedWithMePage.tsx` passed an inline arrow callback (`() => void loadShared()`), causing a 403 revocation error to trigger `loadShared()` -> re-render -> recreate `onAccessDenied` -> re-fetch `/view` repeatedly.
+  2. `SharedAccessPage.tsx` depended on `[selectedDocId]` inside its `listOwnedDocuments()` effect, duplicating document list fetches whenever the dropdown selection initialized or changed.
+  3. `AuditTrailPage.tsx` and `vaultService.ts` omitted `from`/`to` date filter parameters when calling `getDocumentAuditLogs()` for a specific document, even though the backend controller supported them.
+  4. `server/src/app.ts` `/api/health` returned HTTP `200` even when Mongoose was disconnected, and `database.ts` / `server.ts` needed explicit connection event handlers (`error`, `disconnected`), `serverSelectionTimeoutMS`, and sanitized startup error logging.
+  5. `README.md` listed `npm install && npm run build` for Render; when `NODE_ENV=production` is set on Render, `npm install` skips `devDependencies` (`typescript`, `@types/*`), breaking `tsc`.
+- **What I Changed / Verified:**
+  1. Stabilized `onAccessDenied` via `useRef` in `client/src/components/DocumentPreviewModal.tsx`, removed redundant `selectedDocId` dependency in `client/src/pages/SharedAccessPage.tsx`, and wired `from`/`to` filters into `getDocumentAuditLogs()` (`client/src/services/vaultService.ts`, `client/src/pages/AuditTrailPage.tsx`).
+  2. Updated `/api/health` to return HTTP `503` when disconnected (`server/src/app.ts`), added connection listeners + `serverSelectionTimeoutMS: 10000` (`server/src/config/database.ts`), sanitized fatal startup error output (`server/src/server.ts`), and added `/api/health` + CORS integration tests (`server/src/tests/authAndSecurity.test.ts`).
+  3. Updated Render build instructions in `README.md` (`npm install --include=dev && npm run build`) and expanded `docs/ARCHITECTURE.md` with MongoDB index & cross-origin deployment details.
+  4. Verified live MongoDB Atlas (3-node replica set, snapshot transactions) and private Supabase Storage (`trustvault-documents`, `public: false`, direct unauthenticated URLs returning HTTP `400`), along with a full live two-account G1–G5 end-to-end API run (33 chained audit events verified via `/api/audit/verify`). Note: a subsequent server boot check after an environment restart encountered an Atlas IP whitelist error, confirming that Atlas Network Access must include the active client/Render IP.
+- **Associated Git Commit:** [`45e38fb`](../../commit/45e38fb) (`fix(integration): harden DB health/error handling, UI preview/filter state, and Render build docs`)
