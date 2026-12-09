@@ -14,6 +14,7 @@ const envSchema = z.object({
     .string()
     .url('FRONTEND_URL must be a valid URL')
     .refine((val) => !val.endsWith('/'), 'FRONTEND_URL must not have a trailing slash'),
+  CORS_ORIGINS: z.string().optional(),
   CSRF_TOKEN_BYTES: z.coerce.number().int().min(16).max(64).default(32),
   SUPABASE_URL: z.string().url('SUPABASE_URL must be a valid URL'),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20, 'SUPABASE_SERVICE_ROLE_KEY is required'),
@@ -26,6 +27,9 @@ const envSchema = z.object({
 
 export type AppEnv = z.infer<typeof envSchema> & {
   resolvedSameSite: 'lax' | 'strict' | 'none';
+  cookieSecure: boolean;
+  isProductionLike: boolean;
+  allowedOrigins: string[];
   maxFileSizeBytes: number;
 };
 
@@ -43,16 +47,46 @@ export function loadEnv(overrides?: Partial<Record<string, string>>): AppEnv {
   }
 
   const data = parsed.data;
-  const resolvedSameSite =
-    data.COOKIE_SAME_SITE ?? (data.NODE_ENV === 'production' ? 'none' : 'lax');
+  const isHostedProduction =
+    data.NODE_ENV !== 'test' &&
+    (data.NODE_ENV === 'production' ||
+      raw.RENDER === 'true' ||
+      Boolean(raw.RENDER_EXTERNAL_URL));
 
-  if (data.NODE_ENV !== 'production' && resolvedSameSite === 'none') {
+  const isCrossSiteHttps = isHostedProduction && data.FRONTEND_URL.startsWith('https://');
+
+  let resolvedSameSite: 'lax' | 'strict' | 'none' =
+    data.COOKIE_SAME_SITE ?? (isHostedProduction ? 'none' : 'lax');
+
+  // Cross-origin HTTPS deployments (e.g. Vercel -> Render) require SameSite=None; Secure
+  if (isCrossSiteHttps && resolvedSameSite === 'lax') {
+    resolvedSameSite = 'none';
+  }
+
+  if (!isHostedProduction && resolvedSameSite === 'none') {
     throw new Error('COOKIE_SAME_SITE=none requires HTTPS in production');
   }
+
+  const extraOrigins = (data.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const localDevOrigins =
+    data.NODE_ENV === 'development'
+      ? ['http://localhost:5173', 'http://127.0.0.1:5173']
+      : [];
+
+  const allowedOrigins = Array.from(
+    new Set([data.FRONTEND_URL, ...extraOrigins, ...localDevOrigins])
+  );
 
   const env: AppEnv = {
     ...data,
     resolvedSameSite,
+    cookieSecure: isHostedProduction,
+    isProductionLike: isHostedProduction,
+    allowedOrigins,
     maxFileSizeBytes: Math.floor(data.MAX_FILE_SIZE_MB * 1024 * 1024),
   };
 

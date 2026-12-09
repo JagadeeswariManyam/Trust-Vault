@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setCsrfToken(res.data.data.csrfToken);
     } catch {
       setUser(null);
+      setCsrfToken(null);
     } finally {
       setIsLoading(false);
     }

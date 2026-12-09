@@ -225,7 +225,7 @@ export async function logout(
 
     res.clearCookie('tv.sid', {
       httpOnly: true,
-      secure: env.NODE_ENV === 'production',
+      secure: env.cookieSecure,
       sameSite: env.resolvedSameSite,
       path: '/',
     });

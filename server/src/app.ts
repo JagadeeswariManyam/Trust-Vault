@@ -27,7 +27,7 @@ export function createApp(options: CreateAppOptions): Express {
   const { env, storageProvider, sessionStore, rateLimitOverrides } = options;
   const app = express();
 
-  if (env.NODE_ENV === 'production') {
+  if (env.isProductionLike) {
     app.set('trust proxy', 1);
   }
 
@@ -54,7 +54,8 @@ export function createApp(options: CreateAppOptions): Express {
           callback(null, true);
           return;
         }
-        if (origin === env.FRONTEND_URL) {
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (env.allowedOrigins.includes(normalizedOrigin)) {
           callback(null, true);
           return;
         }
@@ -63,6 +64,7 @@ export function createApp(options: CreateAppOptions): Express {
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Cache-Control', 'Pragma'],
+      exposedHeaders: ['Content-Disposition', 'Content-Type'],
     })
   );
 
@@ -89,7 +91,7 @@ export function createApp(options: CreateAppOptions): Express {
       rolling: false,
       cookie: {
         httpOnly: true,
-        secure: env.NODE_ENV === 'production',
+        secure: env.cookieSecure,
         sameSite: env.resolvedSameSite,
         maxAge: env.SESSION_MAX_AGE_MS,
         path: '/',

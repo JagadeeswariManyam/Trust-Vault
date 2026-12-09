@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import { SecurityShield3D } from '../components/SecurityShield3D';
 import { useAuth } from '../hooks/useAuth';
 
 export function LandingPage() {
@@ -125,9 +126,10 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Architectural Enforcement Blueprint Card */}
-          <div className="lg:col-span-5">
-            <div className="tv-glass rounded-2xl p-6 shadow-2xl">
+          {/* 3D Animated Security Shield + Architectural Enforcement Blueprint */}
+          <div className="space-y-6 lg:col-span-5">
+            <SecurityShield3D />
+            <div className="tv-glass tv-glass-hover rounded-2xl p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                 <span className="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-400">
                   Policy Enforcement Pipeline

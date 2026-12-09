@@ -199,7 +199,10 @@ export function MyDocumentsPage() {
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 {documents.map((doc) => (
-                  <tr key={doc.id} className="transition hover:bg-slate-900/40">
+                  <tr
+                    key={doc.id}
+                    className="transition-colors duration-150 hover:bg-blue-950/30"
+                  >
                     <td className="px-5 py-4">
                       <div className="flex items-start gap-3">
                         <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-cyan-400 ring-1 ring-blue-500/30">
