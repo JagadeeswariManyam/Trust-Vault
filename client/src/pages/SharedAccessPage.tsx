@@ -45,13 +45,13 @@ export function SharedAccessPage() {
       .listOwnedDocuments()
       .then((docs) => {
         setOwnedDocs(docs);
-        if (!selectedDocId && docs.length > 0) {
-          setSelectedDocId(docs[0].id);
+        if (docs.length > 0) {
+          setSelectedDocId((prev) => prev || docs[0].id);
         }
       })
       .catch((err) => setError(getApiErrorMessage(err, 'Failed to load owned documents')))
       .finally(() => setLoadingDocs(false));
-  }, [selectedDocId]);
+  }, []);
 
   const loadShares = useCallback(async (docId: string) => {
     if (!docId) {

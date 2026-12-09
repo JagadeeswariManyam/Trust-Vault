@@ -36,3 +36,16 @@ Client Request
 - Public registration (`POST /api/auth/register`) unconditionally assigns `role: 'USER'`.
 - Administrators (`role: 'ADMIN'`) can only be provisioned via the out-of-band CLI bootstrap script (`npm --prefix server run bootstrap:admin`) using environment variables (`ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`).
 - Admins are restricted to server-enforced governance routes (`/api/admin/users`, `/api/admin/documents`, `/api/admin/audit`, `/api/audit/verify`) and document governance actions (`authorizeDocumentAccess`). Every admin action is logged in `AuditLog` with the admin's `actorId`.
+
+## Data Model & Index Design (MongoDB Atlas)
+
+- **`User`:** Unique `email` index, `role` index, `passwordHash` marked `select: false` and stripped by `toJSON`/`toObject`.
+- **`Document`:** Unique `storageKey` index (never returned in API JSON), compound `{ ownerId, isDeleted, createdAt }` and `{ isDeleted, createdAt }` indexes.
+- **`DocumentShare`:** Partial unique index on `{ documentId: 1, recipientId: 1 }` with `partialFilterExpression: { status: 'ACTIVE' }` so duplicate active shares are prevented while preserving historical `REVOKED` records and supporting re-sharing later.
+- **`AuditLog` & `AuditHead`:** Unique indexes on `eventId`, `sequenceNumber`, and `eventHash`; Mongoose pre-hooks reject `update*`/`delete*`/`replaceOne` mutations; `AuditHead` acts as a compare-and-set cursor (`GLOBAL_AUDIT_HEAD`) inside snapshot ACID transactions.
+- **`sessions`:** Managed by `connect-mongo` with native TTL cleanup matching `SESSION_MAX_AGE_MS`.
+
+## Cross-Origin Production Topology (Vercel + Render)
+
+- **Health Check:** `GET /api/health` verifies live Mongoose connection readiness (`200` when connected, `503` when degraded/disconnected).
+- **Cross-Origin Cookies & CSRF:** In production (`NODE_ENV=production`), `trust proxy = 1` trusts Render's TLS terminator, session cookies use `HttpOnly; Secure; SameSite=None`, CORS strictly allows `FRONTEND_URL` with `credentials: true`, and state-changing requests require a session-bound `X-CSRF-Token` verified with `crypto.timingSafeEqual`.

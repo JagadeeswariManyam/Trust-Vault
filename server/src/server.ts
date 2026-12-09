@@ -34,6 +34,7 @@ async function bootstrap(): Promise<void> {
 }
 
 bootstrap().catch((err) => {
-  console.error('[TrustVault API] Fatal startup error:', err);
+  const message = err instanceof Error ? err.message : String(err);
+  console.error('[TrustVault API] Fatal startup error:', message);
   process.exit(1);
 });

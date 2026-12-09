@@ -82,6 +82,8 @@ export function AuditTrailPage() {
             page,
             limit: 15,
             action: selectedAction || undefined,
+            from: fromDate || undefined,
+            to: toDate || undefined,
           })
         : await vaultService.getMyAuditLogs({
             action: selectedAction || undefined,

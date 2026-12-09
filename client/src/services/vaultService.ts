@@ -196,11 +196,14 @@ export const vaultService = {
 
   async getDocumentAuditLogs(
     documentId: string,
-    params: { page?: number; limit?: number; action?: string }
+    params: { page?: number; limit?: number; action?: string; from?: string; to?: string }
   ): Promise<{ logs: AuditLogEntry[]; pagination: AuditPagination }> {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined)
+    );
     const res = await apiClient.get<
       ApiSuccess<{ logs: AuditLogEntry[]; pagination: AuditPagination }>
-    >(`/audit/document/${documentId}`, { params });
+    >(`/audit/document/${documentId}`, { params: cleanParams });
     return res.data.data;
   },
 

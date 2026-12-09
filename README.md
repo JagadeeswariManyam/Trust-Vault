@@ -196,20 +196,21 @@ npm run build
 ## Production Deployment (Vercel + Render)
 
 ### Backend on Render
-1. Create a **Web Service** connected to your GitHub repository with Root Directory set to `server`.
-2. **Build Command:** `npm install && npm run build`
+1. Create a **Web Service** connected to your private GitHub repository with **Root Directory** set to `server`.
+2. **Build Command:** `npm install --include=dev && npm run build` (ensures TypeScript and `@types/*` are installed even when `NODE_ENV=production` is set in Render's environment).
 3. **Start Command:** `npm start`
-4. Set all `server/.env` variables, specifically:
+4. **Health Check Path:** `/api/health` (returns HTTP `200` when MongoDB is connected, or `503` if disconnected).
+5. Set all `server/.env` variables in Render's Environment dashboard (never commit `.env`), specifically:
    - `NODE_ENV=production`
    - `COOKIE_SAME_SITE=none` (required for cross-origin cookie credentials between Vercel and Render HTTPS domains)
    - `FRONTEND_URL=https://your-app.vercel.app` (exact Vercel origin, no trailing slash)
-5. Run `npm run bootstrap:admin` once against your production `MONGODB_URI` to create your admin user.
+6. Run `npm --prefix server run bootstrap:admin` once (using your production `MONGODB_URI` and `ADMIN_BOOTSTRAP_*` variables) to provision your initial admin account.
 
 ### Frontend on Vercel
-1. Import the repository into Vercel with Root Directory set to `client`.
-2. **Framework Preset:** Vite (`npm run build`, output directory `dist`). `client/vercel.json` handles SPA rewrites.
-3. Set environment variable `VITE_API_URL=https://your-backend.onrender.com` (no trailing slash).
-4. Redeploy after configuring `FRONTEND_URL` on Render.
+1. Import the private repository into Vercel with **Root Directory** set to `client`.
+2. **Framework Preset:** Vite (`npm run build`, output directory `dist`). `client/vercel.json` handles SPA client-side route rewrites.
+3. Set environment variable `VITE_API_URL=https://your-backend.onrender.com` (exact Render URL, no trailing slash).
+4. Redeploy Vercel if `VITE_API_URL` changes, and ensure Render's `FRONTEND_URL` matches the exact Vercel origin.
 
 ---
 

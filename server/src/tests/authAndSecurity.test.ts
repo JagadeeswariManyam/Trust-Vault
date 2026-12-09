@@ -334,4 +334,24 @@ describe('Authentication, Input Validation, Upload Screening, CSRF, Session Fixa
       .expect(429);
     expect(throttled.body.error.code).toBe('AUTH_RATE_LIMITED');
   });
+
+  it('reports health readiness and enforces strict CORS origin allowlisting', async () => {
+    const healthRes = await request(app).get('/api/health').expect(200);
+    expect(healthRes.body.success).toBe(true);
+    expect(healthRes.body.data.status).toBe('ok');
+    expect(healthRes.body.data.database).toBe('connected');
+
+    const allowedCors = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173')
+      .expect(200);
+    expect(allowedCors.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(allowedCors.headers['access-control-allow-credentials']).toBe('true');
+
+    const blockedCors = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://untrusted-origin.example')
+      .expect(403);
+    expect(blockedCors.body.error.code).toBe('CORS_FORBIDDEN');
+  });
 });

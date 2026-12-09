@@ -106,12 +106,13 @@ export function createApp(options: CreateAppOptions): Express {
   app.use('/api', apiLimiter);
 
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({
-      success: true,
+    const isConnected = mongoose.connection.readyState === 1;
+    res.status(isConnected ? 200 : 503).json({
+      success: isConnected,
       data: {
-        status: 'ok',
+        status: isConnected ? 'ok' : 'degraded',
         service: 'TrustVault API',
-        database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+        database: isConnected ? 'connected' : 'disconnected',
         timestamp: new Date().toISOString(),
       },
     });

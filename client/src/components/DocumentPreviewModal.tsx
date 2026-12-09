@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Download,
@@ -35,6 +35,11 @@ export function DocumentPreviewModal({
   const [textContent, setTextContent] = useState<string | null>(null);
   const [resolvedMime, setResolvedMime] = useState<string>(mimeType);
   const [downloading, setDownloading] = useState(false);
+  const onAccessDeniedRef = useRef(onAccessDenied);
+
+  useEffect(() => {
+    onAccessDeniedRef.current = onAccessDenied;
+  }, [onAccessDenied]);
 
   useEffect(() => {
     if (!documentId) return;
@@ -69,8 +74,8 @@ export function DocumentPreviewModal({
         if (!active) return;
         const parsed = await parseBlobApiError(err, 'Unable to preview document');
         setError(parsed);
-        if (parsed.status === 403 && onAccessDenied) {
-          onAccessDenied();
+        if (parsed.status === 403 && onAccessDeniedRef.current) {
+          onAccessDeniedRef.current();
         }
       })
       .finally(() => {
@@ -83,7 +88,7 @@ export function DocumentPreviewModal({
         URL.revokeObjectURL(createdUrl);
       }
     };
-  }, [documentId, mimeType, onAccessDenied]);
+  }, [documentId, mimeType]);
 
   if (!documentId) return null;
 
@@ -94,8 +99,8 @@ export function DocumentPreviewModal({
     } catch (err) {
       const parsed = await parseBlobApiError(err, 'Download denied');
       setError(parsed);
-      if (parsed.status === 403 && onAccessDenied) {
-        onAccessDenied();
+      if (parsed.status === 403 && onAccessDeniedRef.current) {
+        onAccessDeniedRef.current();
       }
     } finally {
       setDownloading(false);
