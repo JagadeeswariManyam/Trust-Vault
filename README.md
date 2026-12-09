@@ -204,6 +204,7 @@ npm run build
    - `NODE_ENV=production`
    - `COOKIE_SAME_SITE=none` (required for cross-origin cookie credentials between Vercel and Render HTTPS domains)
    - `FRONTEND_URL=https://your-app.vercel.app` (exact Vercel origin, no trailing slash)
+   - `CORS_ORIGINS=https://your-alias.vercel.app` (optional comma-separated additional allowed origins)
 6. Run `npm --prefix server run bootstrap:admin` once (using your production `MONGODB_URI` and `ADMIN_BOOTSTRAP_*` variables) to provision your initial admin account.
 
 ### Frontend on Vercel
