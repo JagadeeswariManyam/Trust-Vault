@@ -28,7 +28,10 @@ export async function fetchCsrfToken(): Promise<string> {
         { withCredentials: true }
       )
       .then((res) => {
-        const token = res.data.data.csrfToken;
+        const token = res.data?.data?.csrfToken;
+        if (!token || typeof token !== 'string') {
+          throw new Error('Failed to initialize CSRF token');
+        }
         currentCsrfToken = token;
         return token;
       })
@@ -39,12 +42,19 @@ export async function fetchCsrfToken(): Promise<string> {
   return csrfInFlight;
 }
 
+export async function ensureCsrfToken(): Promise<string> {
+  if (currentCsrfToken) {
+    return currentCsrfToken;
+  }
+  return fetchCsrfToken();
+}
+
 const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   const method = (config.method ?? 'get').toLowerCase();
   if (MUTATING_METHODS.has(method)) {
-    const token = currentCsrfToken ?? (await fetchCsrfToken());
+    const token = await ensureCsrfToken();
     config.headers.set('X-CSRF-Token', token);
   }
   return config;

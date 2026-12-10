@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../hooks/useAuth';
-import { getApiErrorMessage } from '../services/api';
+import { ensureCsrfToken, getApiErrorMessage } from '../services/api';
 
 const loginFormSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
@@ -21,6 +21,10 @@ export function LoginPage() {
   const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    void ensureCsrfToken().catch(() => {});
+  }, []);
 
   const fromPath =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ||

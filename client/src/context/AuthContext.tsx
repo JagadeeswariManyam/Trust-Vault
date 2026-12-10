@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { apiClient, setCsrfToken } from '../services/api';
+import { apiClient, ensureCsrfToken, setCsrfToken } from '../services/api';
 import { ApiSuccess, User } from '../types/api';
 import { AuthContext } from './AuthContextObject';
 
@@ -16,7 +16,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setCsrfToken(res.data.data.csrfToken);
     } catch {
       setUser(null);
-      setCsrfToken(null);
+      await ensureCsrfToken().catch(() => {
+        setCsrfToken(null);
+      });
     } finally {
       setIsLoading(false);
     }

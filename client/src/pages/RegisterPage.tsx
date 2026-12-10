@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../hooks/useAuth';
-import { getApiErrorMessage } from '../services/api';
+import { ensureCsrfToken, getApiErrorMessage } from '../services/api';
 
 const registerFormSchema = z
   .object({
@@ -47,6 +47,10 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    void ensureCsrfToken().catch(() => {});
+  }, []);
 
   const {
     register,
