@@ -3,7 +3,13 @@ import { ApiFailure } from '../types/api';
 
 const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
 const normalizedBase = rawApiUrl.replace(/\/+$/, '');
-export const API_BASE_URL = normalizedBase ? `${normalizedBase}/api` : '/api';
+const isVercelHost =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+
+// On Vercel, route through the same-origin /api rewrite in vercel.json so
+// session cookies remain first-party even when third-party cookies are blocked (e.g. Incognito).
+export const API_BASE_URL =
+  isVercelHost || !normalizedBase ? '/api' : `${normalizedBase}/api`;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
